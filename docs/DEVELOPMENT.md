@@ -26,9 +26,14 @@ dotnet run --project src/ConfigDeck.App/ConfigDeck.App.csproj -- --smoke-test
 
 ## Cross-Platform Publishing
 
+```powershell
+# Full Windows x64 standalone exe, portable ZIP, and per-user installer into dist/
+powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
+```
+
 ```bash
-# Windows (x64, framework-dependent)
-dotnet publish src/ConfigDeck.App/ConfigDeck.App.csproj -c Release -r win-x64 --self-contained false
+# Windows (x64, self-contained single-file)
+dotnet publish src/ConfigDeck.App/ConfigDeck.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 
 # Linux (x64, framework-dependent)
 dotnet publish src/ConfigDeck.App/ConfigDeck.App.csproj -c Release -r linux-x64 --self-contained false

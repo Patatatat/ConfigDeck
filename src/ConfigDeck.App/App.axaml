@@ -7,14 +7,14 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://ConfigDeck.App/Styles/ThemeColors.axaml" />
+        <ResourceInclude Source="avares://ConfigDeck/Styles/ThemeColors.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://ConfigDeck.App/Styles/ControlStyles.axaml" />
+    <StyleInclude Source="avares://ConfigDeck/Styles/ControlStyles.axaml" />
   </Application.Styles>
 
   <Application.DataTemplates>

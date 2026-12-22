@@ -2,10 +2,16 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <RootNamespace>ConfigDeck.App</RootNamespace>
-    <AssemblyName>ConfigDeck.App</AssemblyName>
+    <AssemblyName>ConfigDeck</AssemblyName>
+    <ApplicationIcon>Assets\ConfigDeck.ico</ApplicationIcon>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ConfigDeck.Core\ConfigDeck.Core.csproj" />

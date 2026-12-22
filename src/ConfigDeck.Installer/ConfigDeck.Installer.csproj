@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>ConfigDeck.Installer</RootNamespace>
+    <AssemblyName>ConfigDeck-Setup-0.1.0-win-x64</AssemblyName>
+    <ApplicationIcon>..\ConfigDeck.App\Assets\ConfigDeck.ico</ApplicationIcon>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EmbeddedPayloadZip)' != '' and Exists('$(EmbeddedPayloadZip)')">
+    <EmbeddedResource Include="$(EmbeddedPayloadZip)" LogicalName="ConfigDeck.Payload.zip" />
+  </ItemGroup>
+</Project>

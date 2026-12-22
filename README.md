@@ -79,7 +79,33 @@ Default local data directories:
 
 ---
 
-## Getting Started
+## Getting Started (Windows Ready-to-Run)
+
+No IDE, Visual Studio, internet connection, administrator privileges, or separate .NET runtime installation is required for the self-contained Windows builds.
+
+### Option 1 — Windows Installer (Recommended)
+
+1. Run `ConfigDeck-Setup-0.1.0-win-x64.exe`.
+2. Choose an installation folder (defaults to `%LOCALAPPDATA%\Programs\ConfigDeck`).
+3. Select whether to create Start Menu and Desktop shortcuts, then click **Install**.
+4. Launch **ConfigDeck** from the Start Menu, Desktop shortcut, or the finish button.
+
+To uninstall later, use Windows **Installed Apps** or run `Uninstall.exe` inside the installation folder. Uninstalling removes only ConfigDeck program files and shortcuts—your original game configuration files and saved backups/profiles in `%LOCALAPPDATA%\ConfigDeck` are preserved.
+
+### Option 2 — Standalone Executable
+
+Double-click `ConfigDeck.exe` directly from any folder.
+
+### Option 3 — Portable ZIP
+
+1. Extract `ConfigDeck-0.1.0-win-x64-portable.zip` anywhere you like.
+2. Run `ConfigDeck.exe` inside the extracted folder.
+
+All profiles, backups, and settings are stored strictly locally in `%LOCALAPPDATA%\ConfigDeck`.
+
+---
+
+## Building from Source
 
 ### Prerequisites
 
@@ -95,18 +121,31 @@ dotnet build ConfigDeck.sln -c Release
 dotnet run --project src/ConfigDeck.App/ConfigDeck.App.csproj -c Release
 ```
 
+### Build Windows Standalone, Portable ZIP & Installer
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
+```
+
+Outputs are generated in `dist/` (gitignored):
+- `dist/ConfigDeck.exe` — self-contained single-file executable
+- `dist/ConfigDeck-0.1.0-win-x64-portable.zip` — portable Windows archive
+- `dist/ConfigDeck-Setup-0.1.0-win-x64.exe` — per-user Windows installer & uninstaller
+
 ### Run Tests
 
 ```bash
 dotnet test ConfigDeck.sln -c Release
 ```
 
-### Headless Smoke Test
-
-Verifies dependency wiring, SQLite schema initialization, core services, and ViewModel initialization without opening a desktop window:
+### Verification Flags
 
 ```bash
+# Headless DI, SQLite schema, service, and ViewModel smoke test
 dotnet run --project src/ConfigDeck.App/ConfigDeck.App.csproj -c Release -- --smoke-test
+
+# Launch the desktop window, render all 6 navigation pages, and exit cleanly
+dist/ConfigDeck.exe --verify-ui
 ```
 
 ---
@@ -116,15 +155,16 @@ dotnet run --project src/ConfigDeck.App/ConfigDeck.App.csproj -c Release -- --sm
 **Version `0.1.0` — Functional Core & Desktop App**
 
 Implemented and verified:
-- Modular solution (`ConfigDeck.Core`, `ConfigDeck.Data`, `ConfigDeck.App`, `ConfigDeck.Tests`).
+- Modular solution (`ConfigDeck.Core`, `ConfigDeck.Data`, `ConfigDeck.App`, `ConfigDeck.Installer`, `ConfigDeck.Tests`).
 - Full game registration, custom config file mapping, profile lifecycle, and portable bundle import/export.
 - JSON, INI, XML, TOML, Plain Text, and Raw parsers with validation and diff comparison.
 - SHA-256 verified backup/restore, retention pruning, atomic writes with rollback, and external change detection.
-- Dark-themed Avalonia desktop UI with Dashboard, My Games, Profiles, Configuration Editor, Backups, and Settings views.
-- 19 automated unit/integration tests covering parsing, validation, diffing, persistence, backups, change detection, and safe apply flows.
+- Dark-themed Avalonia desktop UI with custom application icon, Dashboard, My Games, Profiles, Configuration Editor, Backups, and Settings views.
+- Self-contained Windows `x64` single-file executable (`ConfigDeck.exe`), portable ZIP archive, and per-user Windows installer/uninstaller (`ConfigDeck-Setup-0.1.0-win-x64.exe`, no admin required).
+- 19 automated unit/integration tests plus end-to-end verification of standalone launch, restart persistence, installation, post-install launch, and safe uninstall.
 
 Not yet implemented / tested:
-- Live macOS runtime testing and platform installers (`.msi`, `.AppImage`, `.dmg`).
+- Live macOS runtime testing and Linux/macOS native packages (`.AppImage`, `.dmg`, `.msi`).
 - Automated game library discovery (e.g., scanning common launcher directories).
 - Public release screenshots (to be added once captured in a clean, anonymized demo environment).
 

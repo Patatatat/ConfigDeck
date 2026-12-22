@@ -9,5 +9,6 @@
     <Authors>ConfigDeck Contributors</Authors>
     <Product>ConfigDeck</Product>
     <Version>0.1.0</Version>
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/src</PathMap>
   </PropertyGroup>
 </Project>

@@ -6,6 +6,7 @@
         x:Class="ConfigDeck.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="ConfigDeck — Game Configuration Manager"
+        Icon="/Assets/ConfigDeck.ico"
         Width="1280"
         Height="800"
         MinWidth="960"
