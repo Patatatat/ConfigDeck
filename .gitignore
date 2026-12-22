@@ -1,0 +1,59 @@
+# Build outputs
+bin/
+obj/
+publish/
+publish_*/
+out/
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+
+# Local NuGet caches and packages
+.nuget_packages/
+packages/
+*.nupkg
+*.snupkg
+
+# Test results and coverage
+TestResults/
+coverage/
+*.trx
+*.coverage
+
+# Local databases, backups, and runtime data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+backups/
+*.bak
+*.configdeck.tmp.*
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+secrets.json
+
+# Logs
+*.log
+logs/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

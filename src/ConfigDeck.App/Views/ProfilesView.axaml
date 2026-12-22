@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConfigDeck.App.ViewModels"
+             xmlns:models="using:ConfigDeck.Core.Models"
+             xmlns:conv="using:ConfigDeck.App.Converters"
+             x:Class="ConfigDeck.App.Views.ProfilesView"
+             x:DataType="vm:ProfilesViewModel">
+  <ScrollViewer Padding="28,24">
+    <StackPanel Spacing="20">
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Profiles" Classes="h1" />
+          <TextBlock Text="Create, organize, import, export, and safely switch between game configuration profiles."
+                     Classes="subtitle" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center"
+                Content="Import Bundle" Command="{Binding ImportBundleCommand}" IsEnabled="{Binding HasGames}" />
+        <Button Grid.Column="2" Classes="primary" VerticalAlignment="Center"
+                Content="+ New Profile" Command="{Binding OpenCreateProfileCommand}" IsEnabled="{Binding HasGames}" />
+      </Grid>
+
+      <!-- Game Selector & Preset Chips -->
+      <Border Classes="card" IsVisible="{Binding HasGames}">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,280,*" ColumnSpacing="12">
+            <TextBlock Text="Game:" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:Game">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Quick Preset:" Classes="caption" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <ItemsControl ItemsSource="{Binding CategoryPresets}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="6" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Button Classes="chip" Content="{Binding}"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).OpenCreateProfileCommand}"
+                          CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Create Profile Panel -->
+      <Border Classes="card" BorderBrush="{StaticResource AccentPrimaryBrush}" IsVisible="{Binding IsCreatePanelOpen}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Create Configuration Profile" Classes="h2" />
+          <Grid ColumnDefinitions="*,180" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Profile Name *" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBox Watermark="e.g., Competitive 240Hz" Text="{Binding NewProfileName}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="Category" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding CategoryPresets}" SelectedItem="{Binding NewProfileCategory}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Spacing="4">
+            <TextBlock Text="Description" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+            <TextBox Watermark="Optional notes about what this profile optimizes" Text="{Binding NewProfileDescription}" />
+          </StackPanel>
+          <CheckBox IsChecked="{Binding CaptureFromLive}"
+                    Content="Capture current configuration files from disk into this profile" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Classes="secondary" Content="Cancel" Command="{Binding CancelPanelsCommand}" />
+            <Button Classes="primary" Content="Create Profile" Command="{Binding CreateProfileCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Rename Profile Panel -->
+      <Border Classes="card" BorderBrush="{StaticResource AccentIndigoBrush}" IsVisible="{Binding IsRenamePanelOpen}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Rename / Edit Profile Metadata" Classes="h2" />
+          <Grid ColumnDefinitions="*,180" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Profile Name *" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBox Text="{Binding RenameValue}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="Category" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding CategoryPresets}" SelectedItem="{Binding RenameCategory}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Grid>
+          <TextBox Watermark="Description" Text="{Binding RenameDescription}" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Classes="secondary" Content="Cancel" Command="{Binding CancelPanelsCommand}" />
+            <Button Classes="primary" Content="Save Changes" Command="{Binding ConfirmRenameCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Empty States -->
+      <Border Classes="card" IsVisible="{Binding !HasGames}" Padding="36">
+        <TextBlock Text="Add a game in 'My Games' before creating configuration profiles."
+                   Classes="subtitle" HorizontalAlignment="Center" />
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding !HasProfiles}" Padding="36">
+        <StackPanel Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding HasGames}">
+          <TextBlock Text="No profiles for this game yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Use '+ New Profile' or a quick preset above to capture your current configuration."
+                     Classes="subtitle" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Profile Cards -->
+      <ItemsControl ItemsSource="{Binding Profiles}" IsVisible="{Binding HasProfiles}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ProfileListItem">
+            <Border Classes="card" Margin="0,0,0,12">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="14">
+                <StackPanel Spacing="4">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Profile.Name}" FontSize="16" FontWeight="SemiBold" />
+                    <Border Classes="pill" Background="{StaticResource IndigoTintBrush}">
+                      <TextBlock Text="{Binding Profile.Category}" FontSize="11" FontWeight="SemiBold"
+                                 Foreground="{StaticResource AccentIndigoBrush}" />
+                    </Border>
+                    <Border Classes="pill" Background="{StaticResource SuccessTintBrush}" IsVisible="{Binding IsActive}">
+                      <TextBlock Text="ACTIVE" FontSize="10.5" FontWeight="Bold"
+                                 Foreground="{StaticResource SuccessBrush}" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Text="{Binding Profile.Description}" Classes="subtitle" TextWrapping="Wrap"
+                             IsVisible="{Binding Profile.Description, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+                  <TextBlock Classes="caption">
+                    <Run Text="{Binding SnapshotCount}" />
+                    <Run Text=" file snapshot(s) • Updated " />
+                    <Run Text="{Binding Profile.UpdatedAtUtc, Converter={x:Static conv:LocalTimeConverter.Instance}}" />
+                  </TextBlock>
+                </StackPanel>
+
+                <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center" Content="Apply Profile"
+                        Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).ApplyProfileCommand}"
+                        CommandParameter="{Binding}" />
+
+                <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="-3,0">
+                  <Button Classes="secondary" Content="Edit Config" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).EditProfileCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="secondary" Content="Compare" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).CompareProfileCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="secondary" Content="Duplicate" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).DuplicateProfileCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="secondary" Content="Rename" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).BeginRenameCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="secondary" Content="Export Bundle" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).ExportBundleCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="danger" Content="Delete" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).DeleteProfileCommand}"
+                          CommandParameter="{Binding}" />
+                </WrapPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

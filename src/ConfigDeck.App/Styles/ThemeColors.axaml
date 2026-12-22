@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Canvas & Surfaces -->
+  <Color x:Key="CanvasColor">#0E1117</Color>
+  <Color x:Key="SidebarColor">#131820</Color>
+  <Color x:Key="SurfaceColor">#161B22</Color>
+  <Color x:Key="SurfaceElevatedColor">#1C2330</Color>
+  <Color x:Key="SurfaceHoverColor">#232C3B</Color>
+  <Color x:Key="BorderSubtleColor">#2A3342</Color>
+  <Color x:Key="BorderStrongColor">#3B475C</Color>
+
+  <!-- Accents -->
+  <Color x:Key="AccentPrimaryColor">#38BDF8</Color>
+  <Color x:Key="AccentPrimaryHoverColor">#0EA5E9</Color>
+  <Color x:Key="AccentIndigoColor">#6366F1</Color>
+  <Color x:Key="SuccessColor">#22C55E</Color>
+  <Color x:Key="WarningColor">#F59E0B</Color>
+  <Color x:Key="DangerColor">#EF4444</Color>
+
+  <!-- Soft Tints for Pills/Diffs -->
+  <Color x:Key="SuccessTintColor">#1A22C55E</Color>
+  <Color x:Key="WarningTintColor">#1FF59E0B</Color>
+  <Color x:Key="DangerTintColor">#1FEF4444</Color>
+  <Color x:Key="AccentTintColor">#1F38BDF8</Color>
+  <Color x:Key="IndigoTintColor">#1F6366F1</Color>
+
+  <!-- Typography -->
+  <Color x:Key="TextPrimaryColor">#F1F5F9</Color>
+  <Color x:Key="TextSecondaryColor">#94A3B8</Color>
+  <Color x:Key="TextMutedColor">#64748B</Color>
+
+  <!-- Brushes -->
+  <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource CanvasColor}" />
+  <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource SidebarColor}" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+  <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
+  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
+  <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+  <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+
+  <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimaryColor}" />
+  <SolidColorBrush x:Key="AccentPrimaryHoverBrush" Color="{StaticResource AccentPrimaryHoverColor}" />
+  <SolidColorBrush x:Key="AccentIndigoBrush" Color="{StaticResource AccentIndigoColor}" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+  <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+
+  <SolidColorBrush x:Key="SuccessTintBrush" Color="{StaticResource SuccessTintColor}" />
+  <SolidColorBrush x:Key="WarningTintBrush" Color="{StaticResource WarningTintColor}" />
+  <SolidColorBrush x:Key="DangerTintBrush" Color="{StaticResource DangerTintColor}" />
+  <SolidColorBrush x:Key="AccentTintBrush" Color="{StaticResource AccentTintColor}" />
+  <SolidColorBrush x:Key="IndigoTintBrush" Color="{StaticResource IndigoTintColor}" />
+
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+
+  <FontFamily x:Key="AppFont">Inter, Segoe UI, Ubuntu, sans-serif</FontFamily>
+  <FontFamily x:Key="MonoFont">Cascadia Mono, JetBrains Mono, Consolas, Menlo, monospace</FontFamily>
+</ResourceDictionary>

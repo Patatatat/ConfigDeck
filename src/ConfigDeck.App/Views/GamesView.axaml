@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConfigDeck.App.ViewModels"
+             xmlns:conv="using:ConfigDeck.App.Converters"
+             x:Class="ConfigDeck.App.Views.GamesView"
+             x:DataType="vm:GamesViewModel">
+  <ScrollViewer Padding="28,24">
+    <StackPanel Spacing="20">
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="4">
+          <TextBlock Text="My Games" Classes="h1" />
+          <TextBlock Text="Register games and map their custom configuration file paths." Classes="subtitle" />
+        </StackPanel>
+        <TextBox Grid.Column="1" Width="240" VerticalAlignment="Center"
+                 Watermark="Search games..."
+                 Text="{Binding SearchQuery}" />
+        <Button Grid.Column="2" Classes="primary" VerticalAlignment="Center"
+                Content="+ Add Game" Command="{Binding OpenAddGameCommand}" />
+      </Grid>
+
+      <!-- Add / Edit Game Form Panel -->
+      <Border Classes="card" BorderBrush="{StaticResource AccentPrimaryBrush}" IsVisible="{Binding IsEditorOpen}">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding EditorTitle}" Classes="h2" />
+            <Button Grid.Column="1" Classes="secondary" Content="Cancel" Command="{Binding CancelEditorCommand}" />
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Game Name *" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBox Watermark="e.g., Cyber Drift 2099" Text="{Binding FormName}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="Installation Directory" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Watermark="Optional path to game install folder" Text="{Binding FormInstallDirectory}" />
+                <Button Grid.Column="1" Classes="secondary" Content="Browse..." Command="{Binding BrowseInstallDirectoryCommand}" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Spacing="4">
+              <TextBlock Text="Custom Icon / Cover Image" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Watermark="Optional local PNG/JPG/ICO path" Text="{Binding FormIconPath}" />
+                <Button Grid.Column="1" Classes="secondary" Content="Browse..." Command="{Binding BrowseIconCommand}" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+              <TextBlock Text="Notes" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBox Watermark="Optional notes about this game" Text="{Binding FormNotes}" />
+            </StackPanel>
+          </Grid>
+
+          <Separator Background="{StaticResource BorderSubtleBrush}" Height="1" Margin="0,4" />
+
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="Tracked Configuration Files" FontWeight="SemiBold" FontSize="14" />
+              <TextBlock Text="Games can store configs anywhere. Add each file you want ConfigDeck to manage." Classes="caption" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="secondary" Content="+ Add Config File" Command="{Binding AddConfigFileRowCommand}" />
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding FormConfigFiles}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:EditableConfigFileRow">
+                <Border Classes="card-elevated" Margin="0,4" Padding="10">
+                  <Grid ColumnDefinitions="150,*,115,Auto,Auto" ColumnSpacing="8">
+                    <TextBox Watermark="Label (e.g. Video)" Text="{Binding Label}" />
+                    <TextBox Grid.Column="1" Watermark="Full path to config file" Text="{Binding FilePath}" />
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).AvailableFormats}"
+                              SelectedItem="{Binding Format}"
+                              HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="3" Classes="secondary" Content="Browse"
+                            Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).BrowseConfigFileCommand}"
+                            CommandParameter="{Binding}" />
+                    <Button Grid.Column="4" Classes="danger" Content="Remove"
+                            Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).RemoveConfigFileRowCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Classes="secondary" Content="Cancel" Command="{Binding CancelEditorCommand}" />
+            <Button Classes="primary" Content="Save Game" Command="{Binding SaveGameCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Empty State -->
+      <Border Classes="card" IsVisible="{Binding !HasGames}" Padding="40">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <TextBlock Text="No games in your library" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Click '+ Add Game' to register a game, its installation directory, and one or more configuration file paths."
+                     Classes="subtitle" TextAlignment="Center" MaxWidth="440" TextWrapping="Wrap" />
+          <Button Classes="primary" Content="+ Add Game" HorizontalAlignment="Center" Margin="0,8,0,0"
+                  Command="{Binding OpenAddGameCommand}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Game Cards -->
+      <ItemsControl ItemsSource="{Binding Games}" IsVisible="{Binding HasGames}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:GameCardItem">
+            <Border Classes="card" Width="360" Margin="0,0,14,14">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <Border Width="48" Height="48" CornerRadius="10" ClipToBounds="True"
+                          Background="{StaticResource IndigoTintBrush}">
+                    <Panel>
+                      <Image Source="{Binding IconBitmap}" Stretch="UniformToFill" IsVisible="{Binding HasIcon}" />
+                      <TextBlock Text="{Binding Game.Name, Converter={x:Static conv:MonogramConverter.Instance}}"
+                                 FontSize="17" FontWeight="Bold"
+                                 Foreground="{StaticResource AccentIndigoBrush}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding !HasIcon}" />
+                    </Panel>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Game.Name}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption">
+                      <Run Text="{Binding Game.ConfigFiles.Count}" />
+                      <Run Text=" config file(s) • " />
+                      <Run Text="{Binding ProfileCount}" />
+                      <Run Text=" profile(s)" />
+                    </TextBlock>
+                  </StackPanel>
+                  <Border Grid.Column="2" Classes="pill" VerticalAlignment="Top"
+                          Background="{Binding SyncStatus, Converter={x:Static conv:SyncStatusBgConverter.Instance}}">
+                    <TextBlock Text="{Binding SyncBadgeText}" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{Binding SyncStatus, Converter={x:Static conv:SyncStatusBrushConverter.Instance}}" />
+                  </Border>
+                </Grid>
+
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="caption" TextTrimming="CharacterEllipsis">
+                    <Run Text="Active Profile: " />
+                    <Run Text="{Binding ActiveProfileName}" Foreground="{StaticResource AccentPrimaryBrush}" FontWeight="SemiBold" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding Game.InstallDirectory}" Classes="caption mono"
+                             TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding Game.InstallDirectory, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+                </StackPanel>
+
+                <WrapPanel Orientation="Horizontal" Margin="-3,0">
+                  <Button Classes="primary" Content="Profiles" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).ManageProfilesCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="secondary" Content="Edit" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).OpenEditGameCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="secondary" Content="Backup" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).CreateManualBackupCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="danger" Content="Remove" Margin="3"
+                          Command="{Binding $parent[UserControl].((vm:GamesViewModel)DataContext).RemoveGameCommand}"
+                          CommandParameter="{Binding}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

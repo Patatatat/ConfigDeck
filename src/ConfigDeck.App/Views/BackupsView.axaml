@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConfigDeck.App.ViewModels"
+             xmlns:models="using:ConfigDeck.Core.Models"
+             xmlns:conv="using:ConfigDeck.App.Converters"
+             x:Class="ConfigDeck.App.Views.BackupsView"
+             x:DataType="vm:BackupsViewModel">
+  <ScrollViewer Padding="28,24">
+    <StackPanel Spacing="20">
+      <!-- Header -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="Backups" Classes="h1" />
+        <TextBlock Text="SHA-256 verified backups protecting your original configuration files." Classes="subtitle" />
+      </StackPanel>
+
+      <!-- Manual Backup Creator -->
+      <Border Classes="card" IsVisible="{Binding HasGames}">
+        <Grid ColumnDefinitions="220,*,Auto" ColumnSpacing="10">
+          <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding ManualBackupGame}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="models:Game">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBox Grid.Column="1" Watermark="Optional note for this backup..." Text="{Binding ManualBackupNotes}" />
+          <Button Grid.Column="2" Classes="primary" Content="Create Manual Backup"
+                  Command="{Binding CreateManualBackupCommand}" />
+        </Grid>
+      </Border>
+
+      <!-- Filter Bar -->
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="Filter by game:" VerticalAlignment="Center" Classes="subtitle" />
+        <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" Width="240" />
+      </StackPanel>
+
+      <!-- Empty State -->
+      <Border Classes="card" IsVisible="{Binding !HasBackups}" Padding="36">
+        <StackPanel Spacing="6" HorizontalAlignment="Center">
+          <TextBlock Text="No backups yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="Automatic backups are created before applying profiles or restoring. You can also create manual backups above."
+                     Classes="subtitle" TextAlignment="Center" MaxWidth="460" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <!-- Backup History List -->
+      <ItemsControl ItemsSource="{Binding Backups}" IsVisible="{Binding HasBackups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:BackupListItem">
+            <Border Classes="card" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <StackPanel Spacing="4">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Record.GameName}" FontWeight="SemiBold" FontSize="15" />
+                    <Border Classes="pill" Background="{StaticResource AccentTintBrush}">
+                      <TextBlock Text="{Binding Record.Trigger}" FontSize="10.5" FontWeight="Bold"
+                                 Foreground="{StaticResource AccentPrimaryBrush}" />
+                    </Border>
+                    <Border Classes="pill" Background="{StaticResource SurfaceElevatedBrush}"
+                            IsVisible="{Binding IntegrityChecked}">
+                      <TextBlock Text="{Binding IntegrityStatus}" FontSize="10.5" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimaryBrush}" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Classes="caption">
+                    <Run Text="{Binding Record.CreatedAtUtc, Converter={x:Static conv:LocalTimeConverter.Instance}}" />
+                    <Run Text=" • " />
+                    <Run Text="{Binding Record.FileCount}" />
+                    <Run Text=" file(s) • " />
+                    <Run Text="{Binding Record.TotalSizeBytes, Converter={x:Static conv:BytesFormatterConverter.Instance}}" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding Record.Notes}" Classes="caption" TextWrapping="Wrap"
+                             IsVisible="{Binding Record.Notes, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button Classes="secondary" Content="Verify"
+                          Command="{Binding $parent[UserControl].((vm:BackupsViewModel)DataContext).VerifyIntegrityCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="primary" Content="Restore"
+                          Command="{Binding $parent[UserControl].((vm:BackupsViewModel)DataContext).RestoreBackupCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Classes="danger" Content="Delete"
+                          Command="{Binding $parent[UserControl].((vm:BackupsViewModel)DataContext).DeleteBackupCommand}"
+                          CommandParameter="{Binding}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

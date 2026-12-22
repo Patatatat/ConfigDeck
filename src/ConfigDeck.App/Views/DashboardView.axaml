@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConfigDeck.App.ViewModels"
+             xmlns:models="using:ConfigDeck.Core.Models"
+             xmlns:conv="using:ConfigDeck.App.Converters"
+             x:Class="ConfigDeck.App.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+  <ScrollViewer Padding="28,24">
+    <StackPanel Spacing="22">
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Dashboard" Classes="h1" />
+          <TextBlock Text="Overview of your registered games, configuration profiles, and file integrity."
+                     Classes="subtitle" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Button Classes="secondary" Content="Scan Files" Command="{Binding ScanNowCommand}" />
+          <Button Classes="primary" Content="+ Add Game" Command="{Binding GoToGamesCommand}" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Metric Cards -->
+      <UniformGrid Columns="4" Margin="-6,0">
+        <Border Classes="card" Margin="6,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="MANAGED GAMES" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMutedBrush}" />
+            <TextBlock Text="{Binding TotalGames}" FontSize="30" FontWeight="Bold"
+                       Foreground="{StaticResource AccentPrimaryBrush}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="6,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="SAVED PROFILES" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMutedBrush}" />
+            <TextBlock Text="{Binding TotalProfiles}" FontSize="30" FontWeight="Bold"
+                       Foreground="{StaticResource AccentIndigoBrush}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="6,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="BACKUPS STORED" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMutedBrush}" />
+            <TextBlock Text="{Binding TotalBackups}" FontSize="30" FontWeight="Bold"
+                       Foreground="{StaticResource SuccessBrush}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="6,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="FILE ALERTS" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMutedBrush}" />
+            <TextBlock Text="{Binding AlertCount}" FontSize="30" FontWeight="Bold"
+                       Foreground="{StaticResource WarningBrush}" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <!-- Change Alerts Panel -->
+      <Border Classes="card"
+              BorderBrush="{StaticResource WarningBrush}"
+              IsVisible="{Binding HasAlerts}">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Classes="pill" Background="{StaticResource WarningTintBrush}">
+              <TextBlock Text="ACTION REQUIRED" FontSize="10.5" FontWeight="Bold"
+                         Foreground="{StaticResource WarningBrush}" />
+            </Border>
+            <TextBlock Text="External Configuration Changes Detected" Classes="h2" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <ItemsControl ItemsSource="{Binding Alerts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:ChangeDetectionItem">
+                <Border Classes="card-elevated" Margin="0,4">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                    <StackPanel Spacing="3">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding GameName}" FontWeight="SemiBold" />
+                        <TextBlock Text="•" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding Label}" Foreground="{StaticResource AccentPrimaryBrush}" />
+                        <Border Classes="pill"
+                                Background="{Binding Status, Converter={x:Static conv:SyncStatusBgConverter.Instance}}">
+                          <TextBlock Text="{Binding Status}" FontSize="10.5" FontWeight="SemiBold"
+                                     Foreground="{Binding Status, Converter={x:Static conv:SyncStatusBrushConverter.Instance}}" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Message}" Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Classes="secondary" Content="Compare"
+                              Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).CompareAlertWithLiveCommand}"
+                              CommandParameter="{Binding}" />
+                      <Button Classes="secondary" Content="Capture Profile"
+                              Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).CaptureAlertToNewProfileCommand}"
+                              CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Main Split: Quick Switch & Activity -->
+      <Grid ColumnDefinitions="1.35*,*" ColumnSpacing="18">
+        <!-- Quick Switch Games -->
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Quick Profile Switch" Classes="h2" />
+
+            <Border Classes="card-elevated" IsVisible="{Binding !HasGames}" Padding="24">
+              <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <TextBlock Text="No games registered yet" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" />
+                <TextBlock Text="Add your first game and point ConfigDeck to its configuration files to get started."
+                           Classes="subtitle" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="360" />
+                <Button Classes="primary" Content="Add Your First Game" HorizontalAlignment="Center" Margin="0,6,0,0"
+                        Command="{Binding GoToGamesCommand}" />
+              </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding QuickSwitchGames}" IsVisible="{Binding HasGames}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DashboardGameRow">
+                  <Border Classes="card-elevated" Margin="0,5">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource IndigoTintBrush}">
+                          <TextBlock Text="{Binding Game.Name, Converter={x:Static conv:MonogramConverter.Instance}}"
+                                     FontWeight="Bold" FontSize="13"
+                                     Foreground="{StaticResource AccentIndigoBrush}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Game.Name}" FontWeight="SemiBold" FontSize="14" />
+                          <TextBlock Classes="caption">
+                            <Run Text="Active: " />
+                            <Run Text="{Binding ActiveProfileName}" Foreground="{StaticResource TextSecondaryBrush}" />
+                          </TextBlock>
+                        </StackPanel>
+                      </StackPanel>
+
+                      <Border Grid.Column="1" Classes="pill"
+                              Background="{Binding OverallStatus, Converter={x:Static conv:SyncStatusBgConverter.Instance}}">
+                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{Binding OverallStatus, Converter={x:Static conv:SyncStatusBrushConverter.Instance}}" />
+                      </Border>
+
+                      <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <ComboBox ItemsSource="{Binding Profiles}"
+                                  SelectedItem="{Binding SelectedProfile}"
+                                  HorizontalAlignment="Stretch"
+                                  PlaceholderText="No profiles created">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:ConfigProfile">
+                              <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="1" Classes="primary" Content="Apply"
+                                Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).ApplyQuickProfileCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Recent Activity -->
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Recent Activity" Classes="h2" />
+
+            <TextBlock Text="No activity recorded yet." Classes="subtitle"
+                       IsVisible="{Binding !HasActivity}" Margin="0,12" />
+
+            <ItemsControl ItemsSource="{Binding RecentActivity}" IsVisible="{Binding HasActivity}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:ActivityLogEntry">
+                  <Border Padding="0,7" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <Ellipse Width="8" Height="8" Margin="0,5,0,0" VerticalAlignment="Top"
+                               Fill="{Binding Severity, Converter={x:Static conv:SeverityColorConverter.Instance}}" />
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Action}" FontWeight="SemiBold" FontSize="12.5" />
+                          <TextBlock Grid.Column="1"
+                                     Text="{Binding CreatedAtUtc, Converter={x:Static conv:LocalTimeConverter.Instance}}"
+                                     Classes="caption" />
+                        </Grid>
+                        <TextBlock Text="{Binding GameName}" FontSize="11.5"
+                                   Foreground="{StaticResource AccentPrimaryBrush}" />
+                        <TextBlock Text="{Binding Details}" Classes="caption" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

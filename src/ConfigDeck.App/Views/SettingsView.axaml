@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConfigDeck.App.ViewModels"
+             x:Class="ConfigDeck.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer Padding="28,24">
+    <StackPanel Spacing="20" MaxWidth="760" HorizontalAlignment="Left">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Settings" Classes="h1" />
+        <TextBlock Text="Configure backup retention, change detection, and local storage." Classes="subtitle" />
+      </StackPanel>
+
+      <!-- Backup & Safety Preferences -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Safety &amp; Backups" Classes="h2" />
+
+          <Grid ColumnDefinitions="*,120" ColumnSpacing="14">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Max automatic backups per game" FontWeight="Medium" />
+              <TextBlock Text="Older automatic pre-apply backups are pruned. Manual and initial backups are always kept."
+                         Classes="caption" TextWrapping="Wrap" />
+            </StackPanel>
+            <NumericUpDown Grid.Column="1" Minimum="1" Maximum="500" Increment="1"
+                           Value="{Binding MaxAutoBackupsPerGame}" VerticalAlignment="Center" />
+          </Grid>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Custom Backup Directory (optional)" FontWeight="Medium" />
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBox Watermark="Leave empty to use default local app data folder"
+                       Text="{Binding BackupDirectoryOverride}" />
+              <Button Grid.Column="1" Classes="secondary" Content="Browse..."
+                      Command="{Binding BrowseBackupDirectoryCommand}" />
+              <Button Grid.Column="2" Classes="secondary" Content="Reset"
+                      Command="{Binding ClearBackupOverrideCommand}" />
+            </Grid>
+          </StackPanel>
+
+          <CheckBox IsChecked="{Binding EnableExternalChangeMonitoring}"
+                    Content="Monitor tracked configuration files for external changes" />
+
+          <CheckBox IsChecked="{Binding ConfirmBeforeDelete}"
+                    Content="Ask for confirmation before deleting games, profiles, or backups" />
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Classes="primary" Content="Save Settings" Command="{Binding SaveSettingsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Local Storage Info -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Local Data Storage" Classes="h2" />
+          <StackPanel Spacing="2">
+            <TextBlock Text="Data Directory" Classes="caption" />
+            <TextBlock Text="{Binding DataDirectory}" Classes="mono" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="SQLite Database" Classes="caption" />
+            <TextBlock Text="{Binding DatabasePath}" Classes="mono" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="Default Backup Directory" Classes="caption" />
+            <TextBlock Text="{Binding DefaultBackupDirectory}" Classes="mono" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Offline Privacy Guarantee -->
+      <Border Classes="card" BorderBrush="{StaticResource SuccessBrush}">
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Width="8" Height="8" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="Offline &amp; Private by Design" Classes="h2" />
+          </StackPanel>
+          <TextBlock Classes="subtitle" TextWrapping="Wrap"
+                     Text="ConfigDeck operates 100% offline. No telemetry, analytics, crash reporting, cloud accounts, or network requests are performed. All games, profiles, backups, and settings remain strictly on your device." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

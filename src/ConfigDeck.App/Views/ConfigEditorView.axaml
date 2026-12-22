@@ -1,0 +1,230 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConfigDeck.App.ViewModels"
+             xmlns:models="using:ConfigDeck.Core.Models"
+             xmlns:conv="using:ConfigDeck.App.Converters"
+             x:Class="ConfigDeck.App.Views.ConfigEditorView"
+             x:DataType="vm:ConfigEditorViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="28,24,28,20" RowSpacing="14">
+    <!-- Header & Mode Switch -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Configuration Editor" Classes="h1" />
+        <TextBlock Text="Inspect, edit, validate, and compare game configuration profiles." Classes="subtitle" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="secondary" Content="Editor" Command="{Binding ShowEditorModeCommand}" />
+        <Button Classes="primary" Content="Compare" Command="{Binding ShowCompareModeCommand}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Context Selection Bar -->
+    <Border Grid.Row="1" Classes="card" Padding="14">
+      <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Game" Classes="caption" />
+          <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="models:Game">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding !IsCompareMode}">
+          <TextBlock Text="Profile" Classes="caption" />
+          <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="models:ConfigProfile">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Text="Config File" Classes="caption" />
+          <ComboBox ItemsSource="{Binding ConfigFiles}" SelectedItem="{Binding SelectedConfigFile}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="models:GameConfigFile">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
+        <Border Grid.Column="3" Classes="pill" Background="{StaticResource AccentTintBrush}" VerticalAlignment="Bottom" Margin="0,0,0,4">
+          <TextBlock Text="{Binding EffectiveFormat}" FontWeight="Bold" FontSize="11.5"
+                     Foreground="{StaticResource AccentPrimaryBrush}" />
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- EDITOR MODE -->
+    <Border Grid.Row="2" Classes="card" IsVisible="{Binding !IsCompareMode}">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+        <!-- Toolbar -->
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBox Watermark="Search settings..." Text="{Binding SettingSearch}"
+                   IsVisible="{Binding IsVisualMode}" MaxWidth="300" HorizontalAlignment="Left" />
+          <TextBlock Text="Raw Text Mode (syntax preserved)" Classes="subtitle" VerticalAlignment="Center"
+                     IsVisible="{Binding !IsVisualMode}" />
+
+          <Button Grid.Column="1" Classes="secondary" Content="Switch Visual / Raw"
+                  Command="{Binding ToggleVisualModeCommand}" />
+          <Button Grid.Column="2" Classes="secondary" Content="Import File"
+                  Command="{Binding ImportFileIntoSnapshotCommand}" />
+          <Button Grid.Column="3" Classes="secondary" Content="Export File"
+                  Command="{Binding ExportSnapshotFileCommand}" />
+          <Button Grid.Column="4" Classes="secondary" Content="Revert"
+                  Command="{Binding RevertSnapshotCommand}" />
+        </Grid>
+
+        <!-- Visual Key/Value Table -->
+        <Grid Grid.Row="1" RowDefinitions="*,Auto" RowSpacing="10" IsVisible="{Binding IsVisualMode}">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding FilteredSettings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EditableSettingRow">
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="4,6">
+                    <Grid ColumnDefinitions="150,230,*,Auto" ColumnSpacing="10">
+                      <TextBlock Text="{Binding DisplaySection}" Classes="caption" VerticalAlignment="Center"
+                                 Foreground="{StaticResource AccentIndigoBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding Key}" Classes="mono" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBox Grid.Column="2" Text="{Binding Value}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" />
+                      <Button Grid.Column="3" Classes="danger" Content="Del" Padding="8,4"
+                              Command="{Binding $parent[UserControl].((vm:ConfigEditorViewModel)DataContext).DeleteSettingCommand}"
+                              CommandParameter="{Binding}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- Add Setting Row -->
+          <Border Grid.Row="1" Classes="card-elevated" Padding="10">
+            <Grid ColumnDefinitions="150,200,*,Auto" ColumnSpacing="8">
+              <TextBox Watermark="Section (optional)" Text="{Binding NewSettingSection}" />
+              <TextBox Grid.Column="1" Watermark="New key" Text="{Binding NewSettingKey}" />
+              <TextBox Grid.Column="2" Watermark="Value" Text="{Binding NewSettingValue}" />
+              <Button Grid.Column="3" Classes="secondary" Content="+ Add Setting" Command="{Binding AddSettingCommand}" />
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Raw Text Editor -->
+        <TextBox Grid.Row="1" Classes="code-editor"
+                 Text="{Binding RawEditorText}"
+                 IsVisible="{Binding !IsVisualMode}"
+                 VerticalAlignment="Stretch"
+                 HorizontalAlignment="Stretch" />
+
+        <!-- Status & Save Bar -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <Border Classes="pill" HorizontalAlignment="Left"
+                  Background="{StaticResource SurfaceElevatedBrush}">
+            <TextBlock Text="{Binding ValidationSummary}" Classes="caption"
+                       Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+          </Border>
+          <Button Grid.Column="1" Classes="primary" Content="Save Snapshot"
+                  Command="{Binding SaveSnapshotCommand}" />
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- COMPARE MODE -->
+    <Border Grid.Row="2" Classes="card" IsVisible="{Binding IsCompareMode}">
+      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+        <!-- Compare Selectors -->
+        <Grid ColumnDefinitions="*,Auto,*,Auto" ColumnSpacing="10">
+          <ComboBox ItemsSource="{Binding CompareSources}" SelectedItem="{Binding LeftCompareSource}"
+                    HorizontalAlignment="Stretch" />
+          <TextBlock Grid.Column="1" Text="vs" VerticalAlignment="Center" FontWeight="Bold"
+                     Foreground="{StaticResource TextMutedBrush}" />
+          <ComboBox Grid.Column="2" ItemsSource="{Binding CompareSources}" SelectedItem="{Binding RightCompareSource}"
+                    HorizontalAlignment="Stretch" />
+          <Button Grid.Column="3" Classes="primary" Content="Compare Now" Command="{Binding RunComparisonCommand}" />
+        </Grid>
+
+        <!-- Diff Summary & Filters -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,200" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Border Classes="pill" Background="{StaticResource WarningTintBrush}">
+              <TextBlock Foreground="{StaticResource WarningBrush}" FontSize="11.5" FontWeight="SemiBold">
+                <Run Text="Changed: " /><Run Text="{Binding ChangedCount}" />
+              </TextBlock>
+            </Border>
+            <Border Classes="pill" Background="{StaticResource SuccessTintBrush}">
+              <TextBlock Foreground="{StaticResource SuccessBrush}" FontSize="11.5" FontWeight="SemiBold">
+                <Run Text="Added: " /><Run Text="{Binding AddedCount}" />
+              </TextBlock>
+            </Border>
+            <Border Classes="pill" Background="{StaticResource DangerTintBrush}">
+              <TextBlock Foreground="{StaticResource DangerBrush}" FontSize="11.5" FontWeight="SemiBold">
+                <Run Text="Removed: " /><Run Text="{Binding RemovedCount}" />
+              </TextBlock>
+            </Border>
+            <Border Classes="pill" Background="{StaticResource SurfaceElevatedBrush}">
+              <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5">
+                <Run Text="Identical: " /><Run Text="{Binding IdenticalCount}" />
+              </TextBlock>
+            </Border>
+          </StackPanel>
+
+          <ComboBox Grid.Column="1" ItemsSource="{Binding DiffFilterOptions}" SelectedItem="{Binding DiffFilter}"
+                    Width="140" HorizontalAlignment="Right" />
+          <TextBox Grid.Column="2" Watermark="Filter keys/values..." Text="{Binding DiffSearch}" />
+        </Grid>
+
+        <!-- Structured Diff Results -->
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding IsDiffStructured}">
+          <ItemsControl ItemsSource="{Binding FilteredDiffEntries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:DiffEntry">
+                <Border Background="{Binding Kind, Converter={x:Static conv:DiffKindBgConverter.Instance}}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                        Padding="10,7">
+                  <Grid ColumnDefinitions="90,230,*,*,Auto" ColumnSpacing="10">
+                    <TextBlock Text="{Binding Kind}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{Binding Kind, Converter={x:Static conv:DiffKindFgConverter.Instance}}" />
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayKey}" Classes="mono" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding LeftValue}" Classes="mono" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="3" Text="{Binding RightValue}" Classes="mono" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                    <Button Grid.Column="4" Classes="secondary" Content="← Copy" Padding="8,4"
+                            Command="{Binding $parent[UserControl].((vm:ConfigEditorViewModel)DataContext).CopyRightToLeftCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Raw Line Diff Results -->
+        <ScrollViewer Grid.Row="2" IsVisible="{Binding !IsDiffStructured}">
+          <ItemsControl ItemsSource="{Binding DiffLineEntries}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:LineDiffEntry">
+                <Border Background="{Binding Kind, Converter={x:Static conv:DiffKindBgConverter.Instance}}"
+                        Padding="8,3">
+                  <Grid ColumnDefinitions="85,*,*" ColumnSpacing="10">
+                    <TextBlock Text="{Binding Kind}" FontSize="11" FontWeight="Bold"
+                               Foreground="{Binding Kind, Converter={x:Static conv:DiffKindFgConverter.Instance}}" />
+                    <TextBlock Grid.Column="1" Text="{Binding LeftText}" Classes="mono" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="2" Text="{Binding RightText}" Classes="mono" TextWrapping="Wrap" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

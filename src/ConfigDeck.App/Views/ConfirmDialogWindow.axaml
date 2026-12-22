@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ConfigDeck.App.Views.ConfirmDialogWindow"
+        Width="480"
+        SizeToContent="Height"
+        MinHeight="190"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Title="Confirm Action">
+  <Border Background="{StaticResource SurfaceBrush}"
+          BorderBrush="{StaticResource BorderStrongBrush}"
+          BorderThickness="1"
+          Padding="24">
+    <StackPanel Spacing="16">
+      <TextBlock x:Name="TitleText" Classes="h2" TextWrapping="Wrap" />
+      <TextBlock x:Name="MessageText"
+                 Foreground="{StaticResource TextSecondaryBrush}"
+                 TextWrapping="Wrap"
+                 LineHeight="20" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+        <Button x:Name="CancelButton" Classes="secondary" Content="Cancel" Click="OnCancelClick" />
+        <Button x:Name="SecondaryActionButton" Classes="secondary" IsVisible="False" Click="OnSecondaryClick" />
+        <Button x:Name="PrimaryButton" Classes="primary" Content="Confirm" Click="OnPrimaryClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
